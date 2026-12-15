@@ -1,7 +1,5 @@
 use anyhow::{Result, anyhow};
-use chrono::DateTime;
-use chrono::offset::FixedOffset;
-use chrono::offset::Local;
+use jiff::Zoned;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use std::path::PathBuf;
@@ -30,11 +28,9 @@ pub struct NodeInfoMeta {
     #[pyo3(get)]
     pub environment: String,
     #[pyo3(get)]
-    /// `chrono::DateTime<FixedOffset>` at which we started rendering the data for the node
+    /// `jiff::Zoned` at which we started rendering the data for the node
     ///
-    /// When creating the value we convert a `DateTime<Local>` to a `DateTime<FixedOffset> since
-    /// PyO3 can't convert `DateTime<Local>` to a `PyDateTime` anymore.
-    render_time: DateTime<FixedOffset>,
+    render_time: Zoned,
 }
 
 impl Default for NodeInfoMeta {
@@ -59,7 +55,7 @@ impl NodeInfoMeta {
             name: name.into(),
             uri: uri.into(),
             environment: environment.into(),
-            render_time: Local::now().into(),
+            render_time: Zoned::now(),
         }
     }
 
@@ -233,7 +229,7 @@ impl NodeInfo {
         // Format time as strftime %c for Python compatibility
         dict.set_item(
             "timestamp",
-            self.reclass.render_time.format("%c").to_string(),
+            self.reclass.render_time.strftime("%c").to_string(),
         )?;
         Ok(dict)
     }
