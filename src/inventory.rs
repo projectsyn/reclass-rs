@@ -1,5 +1,5 @@
 use anyhow::{Result, anyhow};
-use chrono::Local;
+use jiff::Zoned;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use rayon::prelude::*;
@@ -87,8 +87,8 @@ impl Inventory {
         dict.set_item("nodes", nodes_dict)?;
 
         let reclass_dict = PyDict::new(py);
-        let ts = Local::now();
-        reclass_dict.set_item("timestamp", ts.format("%c").to_string())?;
+        let ts = Zoned::now();
+        reclass_dict.set_item("timestamp", ts.strftime("%c").to_string())?;
         dict.set_item("__reclass__", reclass_dict)?;
         Ok(dict)
     }
